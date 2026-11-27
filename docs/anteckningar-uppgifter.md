@@ -20,4 +20,6 @@
 
 10. Tom meny utan att ändra originaldata: När `hamtaMeny` hämtade den giltiga JSON-arrayen `[]` från `meny2.json` visade sidan statusmeddelandet "Inga rätter hittades." Filen kan behållas som en pedagogisk testfixture medan `meny.json` lämnas orörd. Det är en undervisningsidé, inte teknisk isolering eller en lösning för produktionsmiljöer; eleverna kan experimentera utan att riskera originaldata eller behöva återställa repot. Hämtningen är nu återställd till `meny.json`, medan `meny2.json` behålls som fixture.
 
+11. Reservdata och beroendeinjektion: `hamtaVader` tar emot `fetchFn` (standard är `fetch`) och skickar den vidare till `hamtaJson`. I reservläge väljs en lokal fixture utifrån URL:ens koordinater för Stockholm, Göteborg, Malmö eller Kiruna. Filerna har samma `current`-struktur som API-svaret, så URL-byggandet, JSON-hanteringen och fältmappningen i `hamtaVader` behöver inte ändras. Värdena är exempeldata, inte aktuella väderprognoser.
+
 **Antecknat av Victor och Luna the Threadkeeper (AI-assistent)**

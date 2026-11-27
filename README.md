@@ -66,11 +66,18 @@ Gör TODO 1 till 3 i `src/main.ts`. När de är klara ska menyn laddas med tills
 
 ### Steg 8. Utsätt sidan för fel
 
-Öppna DevTools, fliken *Network*. Prova: (1) *Offline* i listan *No throttling*, ladda om och se felet. (2) *Slow 3G*, ladda om och se *Laddar...*. (3) Ändra `"data/meny.json"` till `"data/finns-inte.json"` och se vad som händer. (4) Töm `meny.json` till `[]` och se *tomt*. Skriv i `docs/async-anteckningar.md` vad du såg i varje fall. Ändra tillbaka efteråt.
+Öppna DevTools, fliken *Network*. Prova:
+
+1. Ladda sidan medan nätet är tillgängligt. Kontrollera att `ANVAND_RESERVDATA = false`. Välj sedan *Offline* utan att ladda om och skicka väderformuläret. Se appens felruta och knappen *Försök igen*. Om du laddar om medan du är offline kan webbläsaren visa sin egen frånkopplingssida innan appen hinner starta.
+2. Välj *Slow 3G* och ladda om. Se *Laddar...* innan menyn och vädret visas. I en lokal utvecklingsmiljö kan tillståndet vara mycket kort.
+3. I `src/api.ts`, ändra tillfälligt `"data/meny.json"` till `"data/finns-inte.json"` och ladda om. Kontrollera både svarets innehåll och statuskod: Vites SPA-fallback kan svara med `index.html` och status 200, vilket gör att JSON-parsningen misslyckas i stället för att `svar.ok` blir `false`.
+4. Låt originalfilen `meny.json` vara orörd. Ändra tillfälligt `hamtaMeny` så att den hämtar `data/meny2.json`, och ersätt innehållet i testfixturen med `[]`. Ladda om och se tillståndet *tomt*.
+
+Skriv i `docs/async-anteckningar.md` vad du såg i varje fall. Efteråt återställ `hamtaMeny` till `data/meny.json`, återställ testfixturen och välj *No throttling*.
 
 ### Steg 9. Fördjupning (frivillig): reservdata
 
-Sätt `ANVAND_RESERVDATA = true` i `src/main.ts` och se att vädret fungerar utan internet (det läser `data/vader-stockholm.json`). Förklara varför det går att byta ut `fetch` på det sättet utan att ändra `hamtaVader`.
+Sätt `ANVAND_RESERVDATA = true` i `src/main.ts` och se att vädret fungerar utan internet. I reservläge väljs en lokal fixture utifrån stadens koordinater: `vader-stockholm.json`, `vader-goteborg.json`, `vader-malmo.json` eller `vader-kiruna.json`. Filerna innehåller exempeldata, inte aktuella prognoser. Förklara varför det går att byta ut `fetch` på det sättet utan att ändra `hamtaVader`. Efter demonstrationen återställ `ANVAND_RESERVDATA = false` för ordinarie livehämtning.
 
 ## Kontrollista: så vet du att du är klar
 

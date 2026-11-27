@@ -22,6 +22,13 @@ const STADER: Record<string, { namn: string; lat: number; lon: number }> = {
   kiruna: { namn: "Kiruna", lat: 67.86, lon: 20.23 },
 };
 
+const VADER_RESERVDATA_PER_KOORDINAT = new Map([
+  [`${STADER.stockholm.lat},${STADER.stockholm.lon}`, "data/vader-stockholm.json"],
+  [`${STADER.goteborg.lat},${STADER.goteborg.lon}`, "data/vader-goteborg.json"],
+  [`${STADER.malmo.lat},${STADER.malmo.lon}`, "data/vader-malmo.json"],
+  [`${STADER.kiruna.lat},${STADER.kiruna.lon}`, "data/vader-kiruna.json"],
+]);
+
 const lista = hamta("#meny-lista");
 const rubrik = hamta("#meny-rubrik");
 const filterGrupp = hamta("#filter");
@@ -115,7 +122,13 @@ hamta("#rensa-order").addEventListener("click", () => {
 
 // ---- Vädret ----
 // Vid reservläge byter vi ut fetch mot en funktion som läser en lokal fil.
-const vaderFetch: FetchFn = ANVAND_RESERVDATA ? () => fetch("data/vader-stockholm.json") : fetch;
+const vaderFetch: FetchFn = ANVAND_RESERVDATA
+  ? (url: string) => {
+    const searchParams = new URL(url).searchParams;
+    const koordinat = `${searchParams.get("latitude")},${searchParams.get("longitude")}`;
+    return fetch(VADER_RESERVDATA_PER_KOORDINAT.get(koordinat) ?? url);
+  }
+  : fetch;
 
 // TODO 2: Skriv laddaVader(). Hämta vald stad: STADER[stadVal.value].
 //   Anropa laddaData(() => hamtaVader(stad.lat, stad.lon, vaderFetch), vidTillstand).
