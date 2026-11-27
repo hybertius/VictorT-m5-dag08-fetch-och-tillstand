@@ -11,13 +11,27 @@ import type { Ratt, Vader, FetchFn } from "./typer";
 //    - Annars: returnera await svar.json().
 //    Tips: fetch kastar INTE fel för 404 eller 500. Du måste själv kolla svar.ok.
 export async function hamtaJson(url: string, fetchFn: FetchFn = fetch): Promise<unknown> {
-  // TODO
+  let svar: Awaited<ReturnType<FetchFn>>;
+  try {
+    svar = await fetchFn(url);
+  } catch {
+    throw new Error("Kunde inte nå servern. Kontrollera din anslutning.");
+  }
+  if (!svar.ok) {
+    throw new Error(`Servern svarade ${svar.status}`);
+  }
+  return await svar.json();
 }
 
 // 2. Hämta menyn från "data/meny.json" med hamtaJson.
 //    Är svaret inte en array: kasta new Error("Menyn hade ett oväntat format").
 export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
-  // TODO
+  const data = await hamtaJson("data/meny.json", fetchFn);
+  if (!Array.isArray(data)) {
+    throw new Error("Menyn hade ett oväntat format");
+  }
+  // Listan kontrolleras här; innehållet antas följa Ratt-kontraktet.
+  return data as Ratt[];
 }
 
 // 3. Hämta aktuellt väder från Open-Meteo.
