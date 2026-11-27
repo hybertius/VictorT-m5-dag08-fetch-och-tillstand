@@ -39,8 +39,33 @@ export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
 //    Svaret har data.current med temperature_2m, wind_speed_10m och weather_code.
 //    Returnera { temperatur, vindhastighet, kod }.
 //    Saknas data.current: kasta new Error("Oväntat svar från väder-API:et").
+interface VaderSvar {
+  current?: {
+    temperature_2m: number;
+    wind_speed_10m: number;
+    weather_code: number;
+  };
+}
+
 export async function hamtaVader(lat: number, lon: number, fetchFn: FetchFn = fetch): Promise<Vader> {
-  // TODO
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`;
+  const data = await hamtaJson(url, fetchFn);
+  if (typeof data !== "object" || data === null) {
+    throw new Error("Oväntat svar från väder-API:et");
+  }
+
+  // Interfacet beskriver API-kontraktet; fältens faktiska typer valideras inte här.
+  const svar = data as VaderSvar;
+  if (!svar.current) {
+    throw new Error("Oväntat svar från väder-API:et");
+  }
+
+  const { temperature_2m, wind_speed_10m, weather_code } = svar.current;
+  return {
+    temperatur: temperature_2m,
+    vindhastighet: wind_speed_10m,
+    kod: weather_code,
+  };
 }
 
 // 4. Översätt en väderkod (WMO) till svensk text:
@@ -48,5 +73,14 @@ export async function hamtaVader(lat: number, lon: number, fetchFn: FetchFn = fe
 //    61-67 "regn", 71-77 "snö", 80-82 "regnskurar", 85-86 "snöbyar", 95-99 "åska".
 //    Allt annat: "okänt väder".
 export function tolkaVaderkod(kod: number): string {
-  // TODO
+  if (kod === 0) return "klart";
+  if (kod >= 1 && kod <= 3) return "mest klart eller molnigt";
+  if (kod === 45 || kod === 48) return "dimma";
+  if (kod >= 51 && kod <= 57) return "duggregn";
+  if (kod >= 61 && kod <= 67) return "regn";
+  if (kod >= 71 && kod <= 77) return "snö";
+  if (kod >= 80 && kod <= 82) return "regnskurar";
+  if (kod >= 85 && kod <= 86) return "snöbyar";
+  if (kod >= 95 && kod <= 99) return "åska";
+  return "okänt väder";
 }
