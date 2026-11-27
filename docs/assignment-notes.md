@@ -44,3 +44,5 @@ Den större frågan i uppgiften är hur en sida som hämtar data kan fortsätta 
 ## Nästa steg
 
 Steg 3–7 är klara. Nästa steg är steg 8: prova sidan offline, med långsam anslutning, med en felaktig menypath och med en tom meny.
+
+**Antecknat av Victor och Luna the Threadkeeper (AI-assistent)**
