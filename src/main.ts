@@ -52,6 +52,42 @@ function ritaMeny(): void {
 //   - vidForsokIgen: laddaMenyn själv (så att knappen "Försök igen" fungerar).
 //   - visaKlar: spara tillstand.ratter i variabeln meny, anropa ritaMeny() och uppdatera ordern med visaOrder.
 function laddaMenyn(): void {
+  const retryWasFocused = lista.querySelector(".forsok-igen") === document.activeElement;
+  laddaMeny(
+    () => hamtaMeny(),
+    (tillstand) => {
+      visaTillstand(lista, tillstand, {
+        vidForsokIgen: laddaMenyn,
+        visaKlar: (container, tillstand) => {
+          meny = tillstand.ratter;
+          ritaMeny();
+          visaOrder(orderRef, order, meny);
+        },
+      });
+      if (!retryWasFocused || tillstand.typ === "laddar") {
+        return;
+      }
+
+      if (tillstand.typ === "fel") {
+        lista.querySelector<HTMLButtonElement>(".forsok-igen")?.focus();
+      } else if (tillstand.typ === "tomt") {
+        const tomt = lista.querySelector<HTMLElement>(".tom");
+        if (tomt) {
+          tomt.tabIndex = -1;
+          tomt.focus();
+        }
+      } else {
+        const nastaRatt = lista.querySelector<HTMLButtonElement>("button.lagg-i-order");
+        if (nastaRatt) {
+          nastaRatt.focus();
+        } else {
+          const tomt = lista.querySelector<HTMLElement>(".tom") ?? rubrik;
+          tomt.tabIndex = -1;
+          tomt.focus();
+        }
+      }
+    }
+  );
 }
 
 kopplaFilter(filterGrupp, (filter) => {
@@ -86,9 +122,35 @@ const vaderFetch: FetchFn = ANVAND_RESERVDATA ? () => fetch("data/vader-stockhol
 //   I vidTillstand: visaTillstand(vaderResultat, tillstand, { vidForsokIgen: laddaVader, visaKlar }).
 //   visaKlar ska anropa visaVader(container, stad.namn, tillstand.data).
 function laddaVader(): void {
+  const retryWasFocused = vaderResultat.querySelector(".forsok-igen") === document.activeElement;
+  const stad = STADER[stadVal.value];
+  laddaData(
+    () => hamtaVader(stad.lat, stad.lon, vaderFetch),
+    (tillstand) => {
+      visaTillstand(vaderResultat, tillstand, {
+        vidForsokIgen: laddaVader,
+        visaKlar: (container, tillstand) => {
+          visaVader(container, stad.namn, tillstand.data);
+        },
+      });
+      if (!retryWasFocused || tillstand.typ === "laddar") {
+        return;
+      }
+
+      if (tillstand.typ === "fel") {
+        vaderResultat.querySelector<HTMLButtonElement>(".forsok-igen")?.focus();
+      } else {
+        vaderForm.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+      }
+    }
+  );
 }
 
 // TODO 3: Lyssna på submit på vaderForm. Anropa preventDefault och sedan laddaVader().
+vaderForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  laddaVader();
+});
 
 // ---- Start ----
 visaOrder(orderRef, order, meny);
